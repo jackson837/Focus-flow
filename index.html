@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FocusFlow</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    background: radial-gradient(circle at top, #1e1b4b, #020617);
+    color: white;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.container {
+    width: 420px;
+    padding: 25px;
+    border-radius: 20px;
+    background: rgba(255,255,255,0.06);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255,255,255,0.1);
+}
+
+h1 {
+    text-align: center;
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.timer {
+    font-size: 48px;
+    text-align: center;
+    margin: 20px 0;
+    color: #ffffff;
+}
+
+button {
+    padding: 10px 12px;
+    margin: 5px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    background: #0ea5e9;
+    color: white;
+    box-shadow: 0 0 8px rgba(14,165,233,0.4);
+    transition: 0.2s;
+}
+
+button:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 12px rgba(14,165,233,0.6);
+}
+
+input {
+    padding: 8px;
+    border-radius: 8px;
+    border: none;
+    outline: none;
+    margin-top: 5px;
+    background: rgba(255,255,255,0.1);
+    color: white;
+}
+
+.task {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    margin-top: 10px;
+    padding: 10px;
+
+    border-radius: 10px;
+    background: rgba(255,255,255,0.07);
+
+
+    gap: 10px;
+}
+
+.task span {
+    flex: 1;
+
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+#streak {
+    text-align: center;
+    margin-top: 15px;
+    color: #cbd5e1;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>FocusFlow</h1>
+
+    <div class="timer" id="timer">25:00</div>
+    <div style="text-align:center;">
+        <button onclick="startTimer()">Start</button>
+        <button onclick="pauseTimer()">Pause</button>
+        <button onclick="resetTimer()">Reset</button>
+    </div>
+
+    <div style="text-align:center; margin-top:10px;">
+        <input id="minutesInput" type="number" placeholder="Minutes">
+        <button onclick="setCustomTime()">Set</button>
+    </div>
+
+    <h3>Tasks</h3>
+
+    <input id="taskInput" placeholder="New task">
+    <button onclick="addTask()">Add</button>
+
+    <div id="taskList"></div>
+
+    <p id="streak">🔥 Streak: 0 days</p>
+
+</div>
+
+<script>
+let defaultTime = 1500;
+let time = defaultTime;
+let timer;
+let running = false;
+
+function updateDisplay() {
+    let min = Math.floor(time / 60);
+    let sec = time % 60;
+
+    document.getElementById("timer").innerText =
+        `${min}:${sec < 10 ? "0" : ""}${sec}`;
+}
+
+function startTimer() {
+    if (!running) {
+        running = true;
+
+        timer = setInterval(() => {
+            time--;
+            updateDisplay();
+
+            if (time <= 0) {
+                clearInterval(timer);
+                running = false;
+                alert("Session complete!");
+            }
+        }, 1000);
+    }
+}
+
+function pauseTimer() {
+    clearInterval(timer);
+    running = false;
+}
+
+function resetTimer() {
+    clearInterval(timer);
+    time = defaultTime;
+    running = false;
+    updateDisplay();
+}
+
+function setCustomTime() {
+    let minutes = document.getElementById("minutesInput").value;
+
+    if (!minutes || minutes <= 0) return;
+
+    clearInterval(timer);
+    running = false;
+
+    defaultTime = minutes * 60;
+    time = defaultTime;
+
+    updateDisplay();
+}
+
+let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+function addTask() {
+    let input = document.getElementById("taskInput");
+
+    if (!input.value) return;
+
+    tasks.push({ text: input.value, done: false });
+    input.value = "";
+
+    saveTasks();
+    renderTasks();
+}
+
+function toggleTask(i) {
+    tasks[i].done = !tasks[i].done;
+    saveTasks();
+    renderTasks();
+}
+
+function deleteTask(i) {
+    tasks.splice(i, 1);
+    saveTasks();
+    renderTasks();
+}
+
+function renderTasks() {
+    let list = document.getElementById("taskList");
+    list.innerHTML = "";
+
+    tasks.forEach((t, i) => {
+        list.innerHTML += `
+        <div class="task">
+            <span onclick="toggleTask(${i})"
+            style="text-decoration:${t.done?'line-through':'none'}">
+                ${t.text}
+            </span>
+
+            <button onclick="deleteTask(${i})">X</button>
+        </div>`;
+    });
+}
+
+function saveTasks() {
+    localStorage.setItem("tasks", JSON.stringify(tasks));
+}
+
+renderTasks();
+
+let last = localStorage.getItem("lastVisit");
+let streak = localStorage.getItem("streak") || 0;
+
+let today = new Date().toDateString();
+
+if (last !== today) {
+    streak++;
+    localStorage.setItem("streak", streak);
+    localStorage.setItem("lastVisit", today);
+}
+
+document.getElementById("streak").innerText =
+    "🔥 Streak: " + streak + " days";
+
+updateDisplay();
+</script>
+
+</body>
+</html>
