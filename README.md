@@ -1,2 +1,2 @@
 # Focus-flow
-this project is to help you keep to a plan and stay on track
+have you ever planed to devlog in 2 hour but went a bit overboard. well this project is to fix that. with you can set goals for you self and set a time for you to finish. i personally plan to use it to help with devlogs but you can use it for any thing. and the good part about it is that you can set multiple goal for you self like you can plan to finish your maths homework and next will be hanging out or playing games. i use html, css and js because their easy and i wasnt plannig to make any thing crazy or overwhelming, also because their the only languages am good at.
